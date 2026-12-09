@@ -12,6 +12,12 @@ database) and answers the questions an agent or a reviewer needs before a change
 
 Everything lives in one `.rl` file. No server, no API key, no network. An agent connects to the same file over MCP, read-only.
 
+## How it uses Relate
+
+- **Mode: single file.** The whole graph lives in one `.rl` file (default `graph.rl`), created by `blastradius index <repo>`. It is not committed: it is generated from your repo in well under a second.
+- **Why single file:** no server and no setup. A CI job, a laptop or an agent opens the same file. The rebuild writes a temp `.rl` and swaps it in with `os.replace` only after the load transaction commits.
+- **Relate runs in the code:** `blastradius/graph.py` opens the store with `relate.connect`, loads nodes and edges in one transaction, and every command is a Cypher query (`shortestPath`, `NOT EXISTS`, `SEARCH ... FULLTEXT INDEX`, `SEARCH ... VECTOR INDEX`). Tests run against a real Relate store.
+
 ## Why a graph
 
 An import list tells you one hop. The question that matters is the closure: who imports the importers, who calls into
