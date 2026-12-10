@@ -133,6 +133,7 @@ graph freely and cannot change it. [docs/AGENT_QUERIES.md](docs/AGENT_QUERIES.md
   `embed()` with a real embedding model and the index, query and fusion code stay the same.
 - Co-change needs git history. Commits touching more than 30 indexed files are skipped as bulk edits.
 - Re-indexing rebuilds the store from scratch (well under a second on click). The store path must end in `.rl`.
+- Cycle detection searches up to 8 import hops. Longer cycles are not reported (deeper searches run out of memory on real repos).
 - `dead` is a lead list, not a verdict: calls from outside the repo and uses through decorators or re-exports are not counted, so public API can show up as dead.
 - Git history is read for files that exist today. Renames and deleted files are not followed.
 - Index from the folder that contains your top-level packages (for a `src/` layout, index `src/`). Otherwise absolute imports will not resolve.
