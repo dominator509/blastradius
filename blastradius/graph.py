@@ -165,11 +165,11 @@ def check(conn, changed: list, max_radius: int | None = None):
 
 
 def cycles(conn, include_lazy: bool = False):
-    """Modules on an import cycle. By default only eager (top-level) imports count:
+    """Modules on an import cycle (up to 8 hops: deeper searches exhaust memory on real repos). By default only eager (top-level) imports count:
     lazy and TYPE_CHECKING imports are the usual, deliberate way to break a cycle."""
     where = "" if include_lazy else "WHERE ALL(r IN rels WHERE r.kind = 'eager') "
     return _rows(conn,
-        "MATCH p = (a:Module)-[:IMPORTS*1..10]->(a) WITH a, relationships(p) AS rels " + where +
+        "MATCH p = (a:Module)-[:IMPORTS*1..8]->(a) WITH a, relationships(p) AS rels " + where +
         "RETURN DISTINCT a.name AS module ORDER BY module")
 
 
